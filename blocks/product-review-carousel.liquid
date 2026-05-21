@@ -1,0 +1,206 @@
+<product-review-carousel
+  class="product-review-carousel spacing-style"
+  style="{% render 'spacing-style', settings: block.settings %}"
+  data-autoplay="{{ block.settings.autoplay }}"
+  data-autoplay-speed="{{ block.settings.autoplay_speed }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="product-review-carousel__viewport" ref="viewport">
+    <div class="product-review-carousel__track" ref="track">
+      {% content_for 'blocks' %}
+    </div>
+  </div>
+</product-review-carousel>
+
+{% stylesheet %}
+  .product-review-carousel {
+    display: block;
+    background: #f9f9f9;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .product-review-carousel__viewport {
+    overflow: hidden;
+  }
+
+  .product-review-carousel__track {
+    display: flex;
+    transition: transform 0.4s ease;
+  }
+
+  .product-review-carousel__slide {
+    flex: 0 0 100%;
+    min-width: 100%;
+    padding: 10px;
+    margin: 0;
+  }
+
+  .product-review-carousel__header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .product-review-carousel__author {
+    margin: 0;
+    color: #000000;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.04em;
+  }
+
+  .product-review-carousel__stars {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+  }
+
+  .product-review-carousel__star {
+    width: 12px;
+    height: 12px;
+  }
+
+  .product-review-carousel__quote {
+    margin: 8px 0 0;
+    padding: 0;
+    border: 0;
+    color: #333333;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.5;
+    font-style: normal;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  class ProductReviewCarousel extends HTMLElement {
+    connectedCallback() {
+      this.#track = this.querySelector('[ref="track"]');
+      this.#slides = this.querySelectorAll('.product-review-carousel__slide');
+      this.#currentIndex = 0;
+
+      if (this.#slides.length <= 1) return;
+
+      if (this.dataset.autoplay === 'true') {
+        const speed = Number(this.dataset.autoplaySpeed) || 5000;
+        this.#interval = window.setInterval(() => this.#next(), speed);
+      }
+    }
+
+    disconnectedCallback() {
+      if (this.#interval) {
+        window.clearInterval(this.#interval);
+      }
+    }
+
+    #next() {
+      if (!this.#track || !this.#slides.length) return;
+      this.#currentIndex = (this.#currentIndex + 1) % this.#slides.length;
+      this.#track.style.transform = `translateX(-${this.#currentIndex * 100}%)`;
+    }
+  }
+
+  if (!customElements.get('product-review-carousel')) {
+    customElements.define('product-review-carousel', ProductReviewCarousel);
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:names.product_review_carousel",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "_product-review-slide"
+    }
+  ],
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "t:settings.autoplay",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "t:settings.speed",
+      "min": 3,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "default": 5
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-start",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-end",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.product_review_carousel",
+      "blocks": [
+        {
+          "type": "_product-review-slide",
+          "settings": {
+            "author": "Jadyden R.",
+            "rating": 5,
+            "quote": "Didn't expect much but ended up loving it. Helped me stay organized and pack more without switching bags."
+          }
+        },
+        {
+          "type": "_product-review-slide",
+          "settings": {
+            "author": "Sarah M.",
+            "rating": 5,
+            "quote": "Perfect for travel. Fits everything I need without the bulk."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

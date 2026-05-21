@@ -1,0 +1,64 @@
+{% doc %}
+Renders upsell product cards for the product detail page.
+@param {object} upsell_products - Products to display
+@param {number} [limit] - Maximum number of products to show
+@example
+{% render 'product-upsells-cards', upsell_products: recommendations.products, limit: 8 %}
+{% enddoc %}
+
+{%- for upsell_product in upsell_products limit: limit -%}
+  {%- liquid
+    assign upsell_variant = upsell_product.selected_or_first_available_variant
+    assign upsell_price = upsell_variant.price
+    assign upsell_compare = upsell_variant.compare_at_price
+    assign show_compare = false
+    if upsell_compare > upsell_price
+      assign show_compare = true
+      assign discount_pct = upsell_compare | minus: upsell_price | times: 100 | divided_by: upsell_compare | round
+    endif
+
+    if settings.currency_code_enabled_product_cards
+      assign upsell_price_display = upsell_price | money_without_trailing_zeros
+      assign upsell_compare_display = upsell_compare | money_without_trailing_zeros
+    else
+      assign upsell_price_display = upsell_price | money
+      assign upsell_compare_display = upsell_compare | money
+    endif
+  -%}
+  <article class="product-upsells__card">
+    <a href="{{ upsell_product.url }}" class="product-upsells__media">
+      {%- if upsell_product.featured_image != blank -%}
+        {{
+          upsell_product.featured_image
+          | image_url: width: 160
+          | image_tag: loading: 'lazy', alt: upsell_product.title, class: 'product-upsells__image'
+        }}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'product-upsells__placeholder' }}
+      {%- endif -%}
+    </a>
+    <div class="product-upsells__info">
+      <h3 class="product-upsells__title">
+        <a href="{{ upsell_product.url }}">{{ upsell_product.title }}</a>
+      </h3>
+      <div class="product-upsells__prices">
+        <span class="product-upsells__price">{{ upsell_price_display }}</span>
+        {%- if show_compare -%}
+          <s class="product-upsells__compare">{{ upsell_compare_display }}</s>
+          <span class="product-upsells__discount">{{ discount_pct }}% {{ 'products.product.off' | t }}</span>
+        {%- endif -%}
+      </div>
+    </div>
+    <label class="product-upsells__toggle">
+      <input
+        type="checkbox"
+        class="product-upsells__checkbox"
+        name="upsell-{{ upsell_variant.id }}"
+        value="{{ upsell_variant.id }}"
+        data-variant-id="{{ upsell_variant.id }}"
+        aria-label="{{ 'products.product.add_upsell' | t: title: upsell_product.title }}"
+      >
+      <span class="product-upsells__switch" aria-hidden="true"></span>
+    </label>
+  </article>
+{%- endfor -%}

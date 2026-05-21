@@ -1,0 +1,206 @@
+{% doc %}
+Renders a single quantity offer card for the product offer picker.
+@example
+{% content_for 'block', type: '_product-offer', id: 'offer-1' %}
+{% enddoc %}
+
+{%- liquid
+  assign product_resource = closest.product
+  assign variant = product_resource.selected_or_first_available_variant
+  assign unit_price = variant.price
+  assign unit_compare = variant.compare_at_price
+  if unit_compare == blank or unit_compare <= unit_price
+    assign unit_compare = unit_price
+  endif
+
+  assign quantity = block.settings.quantity
+  assign discount_percentage = block.settings.discount_percentage
+  assign discount_multiplier = 100 | minus: discount_percentage
+  assign sale_unit_price = unit_price | times: discount_multiplier | divided_by: 100
+
+  assign use_currency = false
+  if settings.currency_code_enabled_product_pages
+    assign use_currency = true
+  endif
+
+  if use_currency
+    assign compare_at_display = unit_compare | money_with_currency
+    assign price_display = sale_unit_price | money_with_currency
+  else
+    assign compare_at_display = unit_compare | money
+    assign price_display = sale_unit_price | money
+  endif
+
+  assign offer_image = block.settings.image
+  if offer_image == blank and variant.featured_image != blank
+    assign offer_image = variant.featured_image
+  elsif offer_image == blank and product_resource.featured_image != blank
+    assign offer_image = product_resource.featured_image
+  endif
+
+  assign variant_option = blank
+  if block.settings.show_variant_dropdowns and product_resource.has_only_default_variant == false
+    for product_option in product_resource.options_with_values
+      assign option_name_down = product_option.name | downcase
+      if option_name_down == 'color' or option_name_down == 'colour'
+        assign variant_option = product_option
+        break
+      endif
+    endfor
+    if variant_option == blank
+      assign variant_option = product_resource.options_with_values.first
+    endif
+  endif
+
+  assign product_form_id = 'BuyButtons-ProductForm-' | append: section.id
+  assign offer_input_id = 'product-offer-' | append: section.id | append: '-' | append: block.id
+-%}
+
+<div
+  class="product-offer-picker__card{% if block.settings.selected_by_default %} product-offer-picker__card--selected{% endif %}{% if variant_option != blank %} product-offer-picker__card--has-variants{% endif %}"
+  data-quantity="{{ quantity }}"
+  {{ block.shopify_attributes }}
+>
+  <input
+    type="radio"
+    id="{{ offer_input_id }}"
+    name="product-offer-{{ section.id }}"
+    value="{{ quantity }}"
+    class="product-offer-picker__input"
+    tabindex="-1"
+    {% if block.settings.selected_by_default %}
+      checked
+    {% endif %}
+    aria-label="{{ block.settings.title }}"
+  >
+  <div class="product-offer-picker__card-inner">
+    <label for="{{ offer_input_id }}" class="product-offer-picker__card-select">
+      {%- if offer_image != blank -%}
+        <div class="product-offer-picker__thumb">
+          {{
+            offer_image
+            | image_url: width: 120
+            | image_tag: loading: 'lazy', alt: block.settings.title, class: 'product-offer-picker__thumb-image'
+          }}
+        </div>
+      {%- endif -%}
+      <div class="product-offer-picker__content">
+        <div class="product-offer-picker__title-row">
+          <span class="product-offer-picker__title">{{ block.settings.title }}</span>
+          {%- if block.settings.badge != blank -%}
+            <span class="product-offer-picker__badge">{{ block.settings.badge }}</span>
+          {%- endif -%}
+        </div>
+        {%- if discount_percentage > 0 -%}
+          <span class="product-offer-picker__save-text">
+            {{- 'products.product.save_percent' | t: percent: discount_percentage -}}
+          </span>
+        {%- endif -%}
+      </div>
+      <div class="product-offer-picker__pricing">
+        {%- if unit_compare > sale_unit_price -%}
+          <s class="product-offer-picker__compare">{{ compare_at_display }}</s>
+        {%- endif -%}
+        <span class="product-offer-picker__price">{{ price_display }}</span>
+        {%- if block.settings.show_each_label -%}
+          <span class="product-offer-picker__each">{{ 'content.each_abbreviation' | t }}</span>
+        {%- endif -%}
+      </div>
+    </label>
+
+    {%- if variant_option != blank -%}
+      <div class="product-offer-picker__variant-dropdowns">
+        {%- for unit_index in (1..quantity) -%}
+          <div class="product-offer-picker__variant-select-wrapper">
+            <label class="visually-hidden" for="{{ offer_input_id }}-variant-{{ unit_index }}">
+              {{ variant_option.name }} {{ unit_index }}
+            </label>
+            <select
+              id="{{ offer_input_id }}-variant-{{ unit_index }}"
+              class="product-offer-picker__variant-select"
+              form="{{ product_form_id }}"
+              name="properties[{{ variant_option.name }} {{ unit_index }}]"
+            >
+              {%- for option_value in variant_option.values -%}
+                <option
+                  value="{{ option_value | escape }}"
+                  {% if option_value.selected %}
+                    selected
+                  {% endif %}
+                  {% if option_value.available == false %}
+                    disabled
+                  {% endif %}
+                >
+                  {{ option_value | escape -}}
+                  {%- if option_value.available == false %} - {{ 'content.unavailable' | t }}{% endif %}
+                </option>
+              {%- endfor -%}
+            </select>
+            <span class="product-offer-picker__variant-select-icon" aria-hidden="true">
+              {{ 'icon-caret.svg' | inline_asset_content }}
+            </span>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:names.product_offer",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:settings.title",
+      "default": "Just One"
+    },
+    {
+      "type": "number",
+      "id": "quantity",
+      "label": "t:settings.quantity",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "discount_percentage",
+      "label": "t:settings.discount_percentage",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "%",
+      "default": 15
+    },
+    {
+      "type": "text",
+      "id": "badge",
+      "label": "t:settings.badge"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_each_label",
+      "label": "t:settings.show_each_label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_variant_dropdowns",
+      "label": "t:settings.show_variant_dropdowns",
+      "default": false
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:settings.image"
+    },
+    {
+      "type": "checkbox",
+      "id": "selected_by_default",
+      "label": "t:settings.selected_by_default",
+      "default": false
+    }
+  ]
+}
+{% endschema %}

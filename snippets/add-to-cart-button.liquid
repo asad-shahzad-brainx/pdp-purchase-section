@@ -8,13 +8,27 @@
   @param {string} [class] - Additional CSS classes to apply to the button.
   @param {string} [id] - The ID attribute for the button.
   @param {string} [data_testid] - The data-testid attribute for testing.
+  @param {boolean} [show_inline_prices] - Show compare-at and sale prices inline in the button label.
 {%- enddoc -%}
 
 {%- liquid
   assign default_add_to_cart_text = 'actions.add_to_cart' | t
   assign product_variant_media = product.selected_or_first_available_variant.featured_media.preview_image | image_url: width: 100
   if product.selected_or_first_available_variant.featured_media.preview_image == blank
-    assign product_variant_media = product.featured_media.preview_image | image_url: width: 100
+    assign product_variant_media = product.featured_media.preview_image | image_url: 100
+  endif
+
+  assign selected_variant = product.selected_or_first_available_variant
+  assign show_compare_in_button = false
+  if show_inline_prices and selected_variant.compare_at_price > selected_variant.price
+    assign show_compare_in_button = true
+    if settings.currency_code_enabled_product_pages
+      assign button_compare_price = selected_variant.compare_at_price | money_with_currency
+      assign button_sale_price = selected_variant.price | money_with_currency
+    else
+      assign button_compare_price = selected_variant.compare_at_price | money
+      assign button_sale_price = selected_variant.price | money
+    endif
   endif
 -%}
 
@@ -56,6 +70,15 @@
             {{- add_to_cart_text | default: default_add_to_cart_text -}}
           </span>
         </span>
+        {%- if show_inline_prices -%}
+          <span class="add-to-cart-text__prices" aria-hidden="true">
+            {%- if show_compare_in_button -%}
+              <span class="add-to-cart-text__compare">{{ button_compare_price }}</span>
+              <span>–</span>
+            {%- endif -%}
+            <span>{{ button_sale_price | default: selected_variant.price | money }}</span>
+          </span>
+        {%- endif -%}
       </span>
     </span>
     {% comment %} checkmark burst markup {% endcomment %}

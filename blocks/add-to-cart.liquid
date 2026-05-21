@@ -13,9 +13,19 @@
   assign id = 'BuyButtons-ProductSubmitButton-' | append: block.id
 %}
 
+{%- liquid
+  assign show_inline_prices = false
+  if block.settings.style_class == 'button-figma-product'
+    assign show_inline_prices = true
+  endif
+-%}
+
 <span
   {{ block.shopify_attributes }}
   style="--add-to-cart-font-case: {{ settings.button_text_case }};"
+  {% if show_inline_prices %}
+    class="add-to-cart-figma-wrapper"
+  {% endif %}
 >
   {% render 'add-to-cart-button',
     id: id,
@@ -23,9 +33,48 @@
     can_add_to_cart: can_add_to_cart,
     product: closest.product,
     add_to_cart_text: add_to_cart_text,
-    data_testid: 'standalone-add-to-cart'
+    data_testid: 'standalone-add-to-cart',
+    show_inline_prices: show_inline_prices
   %}
 </span>
+
+{% stylesheet %}
+  .add-to-cart-figma-wrapper .button-figma-product {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 60px;
+    background: #172d9c;
+    border-color: #172d9c;
+    text-transform: uppercase;
+    letter-spacing: -0.0038em;
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+
+  .add-to-cart-figma-wrapper .add-to-cart-text__content {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .add-to-cart-figma-wrapper .add-to-cart-text__prices {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0.85;
+  }
+
+  .add-to-cart-figma-wrapper .add-to-cart-text__compare {
+    text-decoration: line-through;
+    font-weight: 400;
+  }
+
+  .add-to-cart-figma-wrapper .add-to-cart-icon {
+    display: none;
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
@@ -44,6 +93,10 @@
         {
           "value": "button-secondary",
           "label": "t:options.secondary"
+        },
+        {
+          "value": "button-figma-product",
+          "label": "t:options.figma_product"
         }
       ],
       "default": "button-secondary"

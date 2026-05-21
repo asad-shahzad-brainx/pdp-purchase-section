@@ -1,0 +1,153 @@
+{%- liquid
+  assign product_resource = closest.product
+  assign selected_variant = product_resource.selected_or_first_available_variant
+  assign price = selected_variant.price
+  assign compare_at_price = selected_variant.compare_at_price
+  assign show_compare_price = false
+  if compare_at_price > price
+    assign show_compare_price = true
+    assign save_amount = compare_at_price | minus: price
+  endif
+
+  assign use_currency = false
+  if settings.currency_code_enabled_product_pages
+    assign use_currency = true
+  endif
+
+  if use_currency
+    assign price_display = price | money_with_currency
+    assign compare_at_display = compare_at_price | money_with_currency
+    assign save_display = save_amount | money_with_currency
+  else
+    assign price_display = price | money
+    assign compare_at_display = compare_at_price | money
+    assign save_display = save_amount | money
+  endif
+-%}
+
+<product-price-badge
+  class="product-price-badge spacing-style"
+  style="{% render 'spacing-style', settings: block.settings %}"
+  data-section-id="{{ section.id }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="product-price-badge__row" ref="priceRow">
+    {%- if show_compare_price -%}
+      <span class="product-price-badge__compare">
+        <span class="visually-hidden">{{ 'content.price_regular' | t }}&nbsp;</span>
+        <s>{{ compare_at_display }}</s>
+      </span>
+    {%- endif -%}
+    <span class="product-price-badge__sale">
+      <span class="visually-hidden">{{ 'content.price_sale' | t }}&nbsp;</span>
+      <span ref="salePrice">{{ price_display }}</span>
+    </span>
+    {%- if show_compare_price and block.settings.show_save_badge -%}
+      <span class="product-price-badge__save">
+        {{ 'products.product.save_amount' | t: amount: save_display }}
+      </span>
+    {%- endif -%}
+  </div>
+</product-price-badge>
+
+{% stylesheet %}
+  .product-price-badge__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+  }
+
+  .product-price-badge__compare {
+    color: #8e8e8e;
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+
+  .product-price-badge__sale {
+    color: #444444;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.6;
+  }
+
+  .product-price-badge__save {
+    padding: 4px 10px;
+    border-radius: 500px;
+    background: rgba(0, 111, 207, 0.16);
+    color: #006fcf;
+    font-size: 0.625rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.005em;
+    text-transform: uppercase;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.product_price_badge",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:content.resource_reference_product_price"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_save_badge",
+      "label": "t:settings.show_save_badge",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-start",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-end",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.product_price_badge"
+    }
+  ]
+}
+{% endschema %}

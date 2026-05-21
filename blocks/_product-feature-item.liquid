@@ -1,0 +1,30 @@
+{% doc %}
+Renders a single product feature list item with a checkmark icon.
+@example
+{% content_for 'block', type: '_product-feature-item', id: 'feature-1' %}
+{% enddoc %}
+
+<li class="product-feature-list__item" {{ block.shopify_attributes }}>
+  <span class="product-feature-list__icon" aria-hidden="true">
+    <svg width="17" height="17" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="8.5" cy="8.5" r="8.5" fill="#000000"/>
+      <path d="M4.5 8.5L7.2 11.2L12.5 5.8" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </span>
+  <span class="product-feature-list__text">{{ block.settings.text }}</span>
+</li>
+
+{% schema %}
+{
+  "name": "t:names.product_feature_item",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "t:settings.text",
+      "default": "Feature benefit"
+    }
+  ]
+}
+{% endschema %}

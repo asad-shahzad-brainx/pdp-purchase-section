@@ -1,0 +1,142 @@
+<div
+  class="product-feature-list spacing-style"
+  style="{% render 'spacing-style', settings: block.settings %}"
+  {{ block.shopify_attributes }}
+>
+  {%- if block.settings.heading != blank -%}
+    <p class="product-feature-list__heading">{{ block.settings.heading }}</p>
+  {%- endif -%}
+  <ul class="product-feature-list__items">
+    {% content_for 'blocks' %}
+  </ul>
+</div>
+
+{% stylesheet %}
+  .product-feature-list__heading {
+    margin: 0 0 12px;
+    color: #444444;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: -0.04em;
+  }
+
+  .product-feature-list__items {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .product-feature-list__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .product-feature-list__icon {
+    display: flex;
+    flex-shrink: 0;
+    width: 17px;
+    height: 22px;
+    align-items: center;
+  }
+
+  .product-feature-list__text {
+    color: #444444;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    letter-spacing: -0.0036em;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.product_feature_list",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "_product-feature-item"
+    }
+  ],
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "3x more packing space in any bag"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-start",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-end",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.product_feature_list",
+      "blocks": [
+        {
+          "type": "_product-feature-item",
+          "settings": {
+            "text": "Pack 15+ items & save up to 60% space in any bag"
+          }
+        },
+        {
+          "type": "_product-feature-item",
+          "settings": {
+            "text": "Compress your essentials on the go"
+          }
+        },
+        {
+          "type": "_product-feature-item",
+          "settings": {
+            "text": "Keep your laptop safe from spills and odors"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

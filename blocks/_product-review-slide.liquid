@@ -1,0 +1,53 @@
+{% doc %}
+Renders a single review slide for the product review carousel.
+@example
+{% content_for 'block', type: '_product-review-slide', id: 'review-1' %}
+{% enddoc %}
+
+<article class="product-review-carousel__slide" {{ block.shopify_attributes }}>
+  <div class="product-review-carousel__header">
+    <p class="product-review-carousel__author">{{ block.settings.author }}</p>
+    <div class="product-review-carousel__stars" aria-hidden="true">
+      {%- assign star_rating = block.settings.rating | at_most: 5 | at_least: 0 -%}
+      {%- for i in (1..5) -%}
+        <svg class="product-review-carousel__star{% if i > star_rating %} product-review-carousel__star--empty{% endif %}" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M6 0L7.545 4.13L12 4.635L8.727 7.665L9.708 12L6 9.635L2.292 12L3.273 7.665L0 4.635L4.455 4.13L6 0Z" fill="{% if i <= star_rating %}#FF5801{% else %}#E0E0E0{% endif %}"/>
+        </svg>
+      {%- endfor -%}
+    </div>
+    <span class="visually-hidden">{{ 'accessibility.rating' | t: rating: block.settings.rating }}</span>
+  </div>
+  {%- if block.settings.quote != blank -%}
+    <blockquote class="product-review-carousel__quote">{{ block.settings.quote }}</blockquote>
+  {%- endif -%}
+</article>
+
+{% schema %}
+{
+  "name": "t:names.product_review_slide",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "author",
+      "label": "t:settings.author",
+      "default": "Jadyden R."
+    },
+    {
+      "type": "range",
+      "id": "rating",
+      "label": "t:settings.rating",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "type": "textarea",
+      "id": "quote",
+      "label": "t:settings.quote",
+      "default": "Didn't expect much but ended up loving it. Helped me stay organized and pack more without switching bags."
+    }
+  ]
+}
+{% endschema %}
