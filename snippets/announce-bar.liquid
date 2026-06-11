@@ -1,0 +1,110 @@
+<script>
+  try {
+    if (localStorage.getItem('announce-bar-dismissed') === 'true') {
+      document.documentElement.classList.add('announce-bar-dismissed');
+    }
+  } catch (e) {}
+</script>
+
+<div class="announce-bar-wrapper">
+  <aside
+    class="announce-bar spacing-style section section--page-width color-scheme-1"
+    role="region"
+    aria-label="Announcement"
+    style="--padding-block-start: 15px; --padding-block-end: 15px; --border-bottom-width: 1px;"
+  >
+    <div class="announce-bar__inner">
+      <p
+        class="announce-bar__text custom-typography custom-font-size"
+        style="
+          --font-family: var(--font-subheading--family);
+          --font-weight: var(--font-subheading--weight);
+          --font-size: 0.75rem;
+          --line-height: 1;
+          --letter-spacing: var(--letter-spacing--body-normal);
+          --text-transform: none;
+          --text-wrap: pretty;
+        "
+      >
+        Free shipping on orders over $75.
+      </p>
+      <button
+        type="button"
+        class="button button-unstyled announce-bar__close"
+        aria-label="{{ 'actions.close' | t }}"
+      >
+        <span class="svg-wrapper">
+          {{- 'icon-close.svg' | inline_asset_content -}}
+        </span>
+      </button>
+    </div>
+  </aside>
+</div>
+
+<script>
+  (function () {
+    const STORAGE_KEY = 'announce-bar-dismissed';
+    const wrapper = document.querySelector('.announce-bar-wrapper');
+    const closeButton = wrapper?.querySelector('.announce-bar__close');
+
+    if (!wrapper || !closeButton || document.documentElement.classList.contains('announce-bar-dismissed')) {
+      return;
+    }
+
+    closeButton.addEventListener('click', () => {
+      try {
+        localStorage.setItem(STORAGE_KEY, 'true');
+      } catch (e) {}
+
+      document.documentElement.classList.add('announce-bar-dismissed');
+      wrapper.hidden = true;
+    });
+  })();
+</script>
+
+{% stylesheet %}
+  html.announce-bar-dismissed .announce-bar-wrapper,
+  .announce-bar-wrapper[hidden] {
+    display: none;
+  }
+
+  .announce-bar {
+    border-block-end: var(--border-bottom-width) solid var(--color-border);
+  }
+
+  .announce-bar__inner {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    width: calc(100% - var(--button-size) * 2);
+    max-width: 680px;
+    margin-inline: auto;
+  }
+
+  .announce-bar__text {
+    margin: 0;
+    text-align: center;
+  }
+
+  .announce-bar__close {
+    position: absolute;
+    inset-inline-end: calc(var(--button-size) * -1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--button-size);
+    height: var(--button-size);
+    color: var(--color-foreground);
+  }
+
+  .announce-bar__close .svg-wrapper {
+    width: var(--icon-size-xs);
+    height: var(--icon-size-xs);
+  }
+
+  .announce-bar__close:hover {
+    opacity: 0.8;
+  }
+{% endstylesheet %}
